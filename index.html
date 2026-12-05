@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Calculator - CGST & SGST</title>
+    <meta name="description" content="Calculate CGST (9%) and SGST (9%) for tyres. Works offline.">
+    <meta name="theme-color" content="#10b981">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 16px 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .results-card {
+            margin-top: 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #ecfdf5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header-icon svg {
+            width: 24px;
+            height: 24px;
+            color: #10b981;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.2;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #111827;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Radio buttons */
+        .radio-group-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .radio-custom {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.2s;
+        }
+
+        .radio-custom::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: transparent;
+            transition: background-color 0.2s;
+        }
+
+        .radio-option.active .radio-custom {
+            border-color: #10b981;
+        }
+
+        .radio-option.active .radio-custom::after {
+            background-color: #10b981;
+        }
+
+        .radio-option input {
+            display: none;
+        }
+
+        .radio-label {
+            font-size: 15px;
+            color: #374151;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .btn-calculate {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            background-color: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-calculate:hover {
+            background-color: #15803d;
+        }
+
+        .btn-calculate svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-reset {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            background-color: white;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-reset:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn-reset svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Results - Same tyre */
+        .results-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 24px;
+        }
+
+        .result-item {
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #16a34a;
+        }
+
+        .result-value.large {
+            font-size: 28px;
+        }
+
+        .result-value.dark {
+            color: #111827;
+        }
+
+        .result-row {
+            display: flex;
+            gap: 24px;
+        }
+
+        .result-row > div {
+            flex: 1;
+        }
+
+        /* Results - Different tyre */
+        .tyre-result {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .tyre-result:last-child {
+            border-bottom: none;
+        }
+
+        .tyre-result-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .tyre-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0 4px 16px;
+        }
+
+        .tyre-detail-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .tyre-detail-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Final totals */
+        .final-totals {
+            background-color: #f0fdf4;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 8px;
+        }
+
+        .final-totals-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .final-totals-row {
+            display: flex;
+            gap: 24px;
+        }
+
+        .final-totals-row > div {
+            flex: 1;
+        }
+
+        .final-total-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .final-total-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #16a34a;
+        }
+
+        /* Tyre amounts section */
+        .tyre-amounts-section {
+            margin-bottom: 20px;
+        }
+
+        .tyre-amounts-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .tyre-amounts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Error message */
+        .error-message {
+            color: #dc2626;
+            font-size: 14px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 24px 16px;
+            text-align: center;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        footer a {
+            color: #16a34a;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 20px 12px;
+            }
+            .card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="card" id="calculatorCard">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                        <line x1="8" y1="6" x2="16" y2="6"/>
+                        <line x1="8" y1="10" x2="10" y2="10"/>
+                        <line x1="14" y1="10" x2="16" y2="10"/>
+                        <line x1="8" y1="14" x2="10" y2="14"/>
+                        <line x1="14" y1="14" x2="16" y2="14"/>
+                        <line x1="8" y1="18" x2="10" y2="18"/>
+                        <line x1="14" y1="18" x2="16" y2="18"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="header-title">GST Calculator</div>
+                    <div class="header-subtitle">Calculate CGST (9%) and SGST (9%)</div>
+                </div>
+            </div>
+
+            <!-- Tyre Size Radio -->
+            <div class="radio-group-label">Tyre Size</div>
+            <div class="radio-group" role="radiogroup">
+                <label class="radio-option active" onclick="selectMode('same')">
+                    <input type="radio" name="tyreSize" value="same" checked>
+                    <div class="radio-custom"></div>
+                    <span class="radio-label">Same tyre size</span>
+                </label>
+                <label class="radio-option" onclick="selectMode('different')">
+                    <input type="radio" name="tyreSize" value="different">
+                    <div class="radio-custom"></div>
+                    <span class="radio-label">Different tyre size</span>
+                </label>
+            </div>
+
+            <!-- Same tyre size fields -->
+            <div id="sameFields">
+                <div class="form-group">
+                    <label class="form-label">Total Amount (including GST)</label>
+                    <input type="text" class="form-input" id="totalAmount" placeholder="Enter total amount" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Tyres (1-8)</label>
+                    <input type="text" class="form-input" id="numTyresSame" placeholder="Enter number of tyres" inputmode="numeric">
+                </div>
+            </div>
+
+            <!-- Different tyre size fields -->
+            <div id="differentFields" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">Number of Tyres (2-8)</label>
+                    <input type="text" class="form-input" id="numTyresDiff" placeholder="Enter number of tyres" inputmode="numeric">
+                </div>
+                <div id="tyreAmountsSection" class="tyre-amounts-section hidden">
+                    <div class="tyre-amounts-label">Tyre Amounts</div>
+                    <div class="tyre-amounts-list" id="tyreAmountsList"></div>
+                </div>
+            </div>
+
+            <!-- Error message -->
+            <div id="errorMessage" class="error-message hidden" role="alert"></div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button class="btn-calculate" onclick="calculate()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                        <line x1="8" y1="6" x2="16" y2="6"/>
+                        <line x1="8" y1="10" x2="10" y2="10"/>
+                        <line x1="14" y1="10" x2="16" y2="10"/>
+                        <line x1="8" y1="14" x2="10" y2="14"/>
+                        <line x1="14" y1="14" x2="16" y2="14"/>
+                        <line x1="8" y1="18" x2="10" y2="18"/>
+                        <line x1="14" y1="18" x2="16" y2="18"/>
+                    </svg>
+                    Calculate GST
+                </button>
+                <button class="btn-reset" onclick="resetForm()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card results-card hidden" id="resultsCard"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 UNIKTREADS</p>
+    </footer>
+
+    <script>
+        let currentMode = 'same';
+        let tyreFieldsGenerated = 0;
+
+        function selectMode(mode) {
+            currentMode = mode;
+            const radios = document.querySelectorAll('.radio-option');
+            radios.forEach(r => r.classList.remove('active'));
+
+            if (mode === 'same') {
+                radios[0].classList.add('active');
+                radios[0].querySelector('input').checked = true;
+                document.getElementById('sameFields').classList.remove('hidden');
+                document.getElementById('differentFields').classList.add('hidden');
+            } else {
+                radios[1].classList.add('active');
+                radios[1].querySelector('input').checked = true;
+                document.getElementById('sameFields').classList.add('hidden');
+                document.getElementById('differentFields').classList.remove('hidden');
+            }
+
+            hideError();
+            hideResults();
+        }
+
+        // Listen for number of tyres changes in different mode
+        document.getElementById('numTyresDiff').addEventListener('input', function() {
+            const num = parseInt(this.value);
+            if (num >= 2 && num <= 8) {
+                generateTyreFields(num);
+            } else {
+                document.getElementById('tyreAmountsSection').classList.add('hidden');
+                tyreFieldsGenerated = 0;
+            }
+        });
+
+        function generateTyreFields(count) {
+            const list = document.getElementById('tyreAmountsList');
+            list.innerHTML = '';
+            for (let i = 1; i <= count; i++) {
+                const group = document.createElement('div');
+                group.className = 'form-group';
+                group.style.marginBottom = i < count ? '0' : '0';
+                group.innerHTML = `
+                    <label class="form-label">Amount ${i}</label>
+                    <input type="text" class="form-input tyre-amount-input" id="tyreAmount${i}" placeholder="Enter amount for tyre ${i}" inputmode="decimal">
+                `;
+                list.appendChild(group);
+            }
+            document.getElementById('tyreAmountsSection').classList.remove('hidden');
+            tyreFieldsGenerated = count;
+        }
+
+        function isValidAmount(val) {
+            if (val === '' || isNaN(val)) return false;
+            const num = parseFloat(val);
+            if (num <= 0) return false;
+            // Check up to 2 decimal places
+            const parts = val.split('.');
+            if (parts.length === 2 && parts[1].length > 2) return false;
+            return true;
+        }
+
+        function formatCurrency(num) {
+            return '₹' + num.toFixed(2);
+        }
+
+        function calculate() {
+            hideError();
+
+            if (currentMode === 'same') {
+                calculateSame();
+            } else {
+                calculateDifferent();
+            }
+        }
+
+        function calculateSame() {
+            const totalAmountVal = document.getElementById('totalAmount').value.trim();
+            const numTyresVal = document.getElementById('numTyresSame').value.trim();
+
+            if (!isValidAmount(totalAmountVal)) {
+                showError('Please enter a valid total amount (up to 2 decimal places).');
+                return;
+            }
+
+            const numTyres = parseInt(numTyresVal);
+            if (isNaN(numTyres) || numTyres < 1 || numTyres > 8) {
+                showError('Please enter a valid number of tyres (1-8).');
+                return;
+            }
+
+            const totalAmount = parseFloat(totalAmountVal);
+            const perTyre = totalAmount / numTyres;
+            const amountExclGST = totalAmount / 1.18;
+            const totalGST = totalAmount - amountExclGST;
+            const cgst = totalGST / 2;
+            const sgst = totalGST / 2;
+
+            const resultsCard = document.getElementById('resultsCard');
+            resultsCard.innerHTML = `
+                <div class="results-title">Calculation Results</div>
+                <div>
+                    <div class="result-item">
+                        <p class="result-label">Per Tyre Amount (${numTyres} tyre${numTyres > 1 ? 's' : ''})</p>
+                        <p class="result-value">${formatCurrency(perTyre)}</p>
+                    </div>
+                    <div class="result-item">
+                        <p class="result-label">Amount (Excluding GST)</p>
+                        <p class="result-value large">${formatCurrency(amountExclGST)}</p>
+                    </div>
+                    <div class="result-item">
+                        <p class="result-label">Total GST (18%)</p>
+                        <p class="result-value dark" style="font-size: 24px;">${formatCurrency(totalGST)}</p>
+                    </div>
+                    <div class="result-row">
+                        <div>
+                            <p class="result-label">CGST (9%)</p>
+                            <p class="result-value dark" style="font-size: 20px;">${formatCurrency(cgst)}</p>
+                        </div>
+                        <div>
+                            <p class="result-label">SGST (9%)</p>
+                            <p class="result-value dark" style="font-size: 20px;">${formatCurrency(sgst)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultsCard.classList.remove('hidden');
+            resultsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function calculateDifferent() {
+            const numTyresVal = document.getElementById('numTyresDiff').value.trim();
+            const numTyres = parseInt(numTyresVal);
+
+            if (isNaN(numTyres) || numTyres < 2 || numTyres > 8) {
+                showError('Please enter a valid number of tyres (2-8).');
+                return;
+            }
+
+            if (tyreFieldsGenerated !== numTyres) {
+                generateTyreFields(numTyres);
+                showError('Please enter amounts for all tyres.');
+                return;
+            }
+
+            const amounts = [];
+            for (let i = 1; i <= numTyres; i++) {
+                const val = document.getElementById(`tyreAmount${i}`).value.trim();
+                if (!isValidAmount(val)) {
+                    showError(`Please enter a valid amount for Tyre ${i} (up to 2 decimal places).`);
+                    return;
+                }
+                amounts.push(parseFloat(val));
+            }
+
+            let totalCGST = 0;
+            let totalSGST = 0;
+            let tyreResultsHTML = '';
+
+            amounts.forEach((amount, index) => {
+                const amountExclGST = amount / 1.18;
+                const gst = amount - amountExclGST;
+                const cgst = gst / 2;
+                const sgst = gst / 2;
+                totalCGST += cgst;
+                totalSGST += sgst;
+
+                tyreResultsHTML += `
+                    <div class="tyre-result">
+                        <p class="tyre-result-title">Tyre ${index + 1} (${formatCurrency(amount)})</p>
+                        <div class="tyre-detail-row">
+                            <span class="tyre-detail-label">Amount (Excluding GST)</span>
+                            <span class="tyre-detail-value">${formatCurrency(amountExclGST)}</span>
+                        </div>
+                        <div class="tyre-detail-row">
+                            <span class="tyre-detail-label">CGST (9%)</span>
+                            <span class="tyre-detail-value">${formatCurrency(cgst)}</span>
+                        </div>
+                        <div class="tyre-detail-row">
+                            <span class="tyre-detail-label">SGST (9%)</span>
+                            <span class="tyre-detail-value">${formatCurrency(sgst)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const resultsCard = document.getElementById('resultsCard');
+            resultsCard.innerHTML = `
+                <div class="results-title">Calculation Results</div>
+                <div>
+                    ${tyreResultsHTML}
+                </div>
+                <div class="final-totals">
+                    <p class="final-totals-title">Final Totals</p>
+                    <div class="final-totals-row">
+                        <div>
+                            <p class="final-total-label">Final CGST</p>
+                            <p class="final-total-value">${formatCurrency(totalCGST)}</p>
+                        </div>
+                        <div>
+                            <p class="final-total-label">Final SGST</p>
+                            <p class="final-total-value">${formatCurrency(totalSGST)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultsCard.classList.remove('hidden');
+            resultsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetForm() {
+            document.getElementById('totalAmount').value = '';
+            document.getElementById('numTyresSame').value = '';
+            document.getElementById('numTyresDiff').value = '';
+            document.getElementById('tyreAmountsList').innerHTML = '';
+            document.getElementById('tyreAmountsSection').classList.add('hidden');
+            tyreFieldsGenerated = 0;
+            hideError();
+            hideResults();
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMessage');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideError() {
+            const el = document.getElementById('errorMessage');
+            el.textContent = '';
+            el.classList.add('hidden');
+        }
+
+        function hideResults() {
+            document.getElementById('resultsCard').classList.add('hidden');
+            document.getElementById('resultsCard').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
